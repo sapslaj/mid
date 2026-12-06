@@ -4,7 +4,7 @@ go 1.25
 
 require (
 	github.com/pulumi/pulumi/sdk/v3 v3.184.0
-	github.com/sapslaj/mid/sdk v0.0.0-20260808013215-f36bfb30e846
+	github.com/sapslaj/mid/sdk v0.0.0-20261206232038-a53b98c5cce2
 )
 
 require (

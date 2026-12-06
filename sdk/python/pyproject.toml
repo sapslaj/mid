@@ -10,7 +10,7 @@ dependencies = [
 license = "MIT"
 readme = "README.md"
 requires-python = ">=3.9"
-version = "0.0.20a0+dev"
+version = "0.0.21"
 [project.urls]
 Homepage = "https://github.com/sapslaj/mid"
 Repository = "https://github.com/sapslaj/mid"
