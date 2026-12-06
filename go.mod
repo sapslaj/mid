@@ -1,6 +1,6 @@
 module github.com/sapslaj/mid
 
-go 1.25.11
+go 1.26
 
 require (
 	github.com/anatol/vmtest v0.0.0-20250318022921-2f32244e2f0f
