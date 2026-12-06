@@ -9,32 +9,65 @@ import (
 	"runtime/pprof"
 	"time"
 
-	"github.com/go-slog/otelslog"
+	"go.opentelemetry.io/contrib/bridges/otelslog"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
+	"go.opentelemetry.io/otel/log/global"
+	sdklog "go.opentelemetry.io/otel/sdk/log"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/sapslaj/mid/pkg/env"
 	"github.com/sapslaj/mid/pkg/log"
 )
 
-// NewLogger is very similar to `log.NewLogger` except that it includes an
-// otelslog handler.
+// NewLogger is very similar to `log.NewLogger` except that it also sends log
+// records to the global OpenTelemetry LoggerProvider via the otelslog bridge.
 func NewLogger() *slog.Logger {
 	return slog.New(
-		otelslog.NewHandler(
-			slog.NewTextHandler(
-				os.Stderr,
-				&slog.HandlerOptions{
-					AddSource: true,
-					Level:     log.LogLevelFromEnv(),
-				},
+		slog.NewMultiHandler(
+			&TraceIDHandler{
+				Handler: slog.NewTextHandler(
+					os.Stderr,
+					&slog.HandlerOptions{
+						AddSource: true,
+						Level:     log.LogLevelFromEnv(),
+					},
+				),
+			},
+			otelslog.NewHandler(
+				"github.com/sapslaj/mid",
+				otelslog.WithSource(true),
 			),
 		),
 	)
+}
+
+type TraceIDHandler struct {
+	slog.Handler
+}
+
+func (h *TraceIDHandler) Handle(ctx context.Context, record slog.Record) error {
+	spanCtx := trace.SpanContextFromContext(ctx)
+	if spanCtx.HasTraceID() {
+		record.AddAttrs(slog.String("trace_id", spanCtx.TraceID().String()))
+	}
+	if spanCtx.HasSpanID() {
+		record.AddAttrs(slog.String("span_id", spanCtx.SpanID().String()))
+	}
+	return h.Handler.Handle(ctx, record)
+}
+
+func (h *TraceIDHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	return &TraceIDHandler{Handler: h.Handler.WithAttrs(attrs)}
+}
+
+func (h *TraceIDHandler) WithGroup(name string) slog.Handler {
+	return &TraceIDHandler{Handler: h.Handler.WithGroup(name)}
 }
 
 // ContextWithLogger is very similar to `log.ContextWithLogger` except that it
@@ -71,6 +104,7 @@ type TelemetryStuff struct {
 	CpuprofileFile *os.File
 	MemprofileFile *os.File
 	OtlpExporter   *otlptrace.Exporter
+	LoggerProvider *sdklog.LoggerProvider
 }
 
 func (ts *TelemetryStuff) Shutdown() {
@@ -83,6 +117,14 @@ func (ts *TelemetryStuff) Shutdown() {
 			ts.Logger.Error("error shutting down OTLP exporter", slog.Any("error", err))
 		}
 		ts.Logger.Debug("OTLP exporter stopped")
+	}
+
+	if ts.LoggerProvider != nil {
+		ts.Logger.Debug("stopping OTLP log provider")
+		err := ts.LoggerProvider.Shutdown(ts.Context)
+		if err != nil {
+			ts.Logger.Error("error shutting down OTLP log provider", slog.Any("error", err))
+		}
 	}
 
 	if ts.MemprofileFile != nil {
@@ -204,6 +246,22 @@ otel:
 				sdktrace.WithResource(res),
 			),
 		)
+
+		logExporter, err := otlploggrpc.New(
+			ts.Context,
+			otlploggrpc.WithInsecure(),
+			otlploggrpc.WithEndpoint(otlpEndpoint),
+		)
+		if err != nil {
+			ts.Logger.Error("error setting up otlplog", slog.Any("error", err))
+			goto end
+		}
+
+		ts.LoggerProvider = sdklog.NewLoggerProvider(
+			sdklog.WithProcessor(sdklog.NewBatchProcessor(logExporter)),
+			sdklog.WithResource(res),
+		)
+		global.SetLoggerProvider(ts.LoggerProvider)
 	}
 
 end:
