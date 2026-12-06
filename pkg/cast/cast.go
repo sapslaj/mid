@@ -1,14 +1,19 @@
 package cast
 
-import "encoding/json"
+import (
+	"github.com/go-viper/mapstructure/v2"
+)
 
 func AnyToJSONT[T any](input any) (T, error) {
 	var result T
-	data, err := json.Marshal(input)
+	decoder, err := mapstructure.NewDecoder(&mapstructure.DecoderConfig{
+		TagName: "json",
+		Result:  &result,
+	})
 	if err != nil {
 		return result, err
 	}
-	err = json.Unmarshal(data, &result)
+	err = decoder.Decode(input)
 	if err != nil {
 		return result, err
 	}
