@@ -12,7 +12,6 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/sapslaj/mid/agent/ansible"
 	"github.com/sapslaj/mid/agent/rpc"
 	"github.com/sapslaj/mid/pkg/pdiff"
 	p "github.com/sapslaj/mid/pkg/providerfw"
@@ -81,43 +80,38 @@ func (r Apt) canAssumeEnsure(inputs AptArgs) bool {
 	)
 }
 
-func (r Apt) argsToTaskParameters(inputs AptArgs) (ansible.AptParameters, error) {
-	parameters := ansible.AptParameters{
-		AllowChangeHeldPackages:  inputs.AllowChangeHeldPackages,
-		AllowDowngrade:           inputs.AllowDowngrade,
-		AllowUnauthenticated:     inputs.AllowUnauthenticated,
-		Autoclean:                inputs.Autoclean,
-		Autoremove:               inputs.Autoremove,
-		CacheValidTime:           inputs.CacheValidTime,
-		Clean:                    inputs.Clean,
-		Deb:                      inputs.Deb,
-		DefaultRelease:           inputs.DefaultRelease,
-		DpkgOptions:              inputs.DpkgOptions,
-		FailOnAutoremove:         inputs.FailOnAutoremove,
-		Force:                    inputs.Force,
-		ForceAptGet:              inputs.ForceAptGet,
-		InstallRecommends:        inputs.InstallRecommends,
-		LockTimeout:              inputs.LockTimeout,
-		Name:                     inputs.Names,
-		OnlyUpgrade:              inputs.OnlyUpgrade,
-		PolicyRcD:                inputs.PolicyRcD,
-		Purge:                    inputs.Purge,
-		State:                    ansible.OptionalAptState(inputs.Ensure),
-		UpdateCache:              inputs.UpdateCache,
+func (r Apt) argsToTaskParameters(inputs AptArgs) rpc.AptArgs {
+	args := rpc.AptArgs{
+		Names:                    ptr.From(inputs.Names),
+		State:                    ptr.From(inputs.Ensure),
+		UpdateCache:              ptr.From(inputs.UpdateCache),
 		UpdateCacheRetries:       inputs.UpdateCacheRetries,
 		UpdateCacheRetryMaxDelay: inputs.UpdateCacheRetryMaxDelay,
-		Upgrade:                  ansible.OptionalAptUpgrade(inputs.Upgrade),
+		CacheValidTime:           ptr.From(inputs.CacheValidTime),
+		Purge:                    ptr.From(inputs.Purge),
+		DefaultRelease:           ptr.From(inputs.DefaultRelease),
+		InstallRecommends:        inputs.InstallRecommends,
+		Force:                    ptr.From(inputs.Force),
+		Clean:                    ptr.From(inputs.Clean),
+		AllowUnauthenticated:     ptr.From(inputs.AllowUnauthenticated),
+		AllowDowngrade:           ptr.From(inputs.AllowDowngrade),
+		AllowChangeHeldPackages:  ptr.From(inputs.AllowChangeHeldPackages),
+		Upgrade:                  ptr.From(inputs.Upgrade),
+		DpkgOptions:              ptr.From(inputs.DpkgOptions),
+		Deb:                      ptr.From(inputs.Deb),
+		Autoremove:               ptr.From(inputs.Autoremove),
+		Autoclean:                ptr.From(inputs.Autoclean),
+		PolicyRcD:                inputs.PolicyRcD,
+		OnlyUpgrade:              ptr.From(inputs.OnlyUpgrade),
+		FailOnAutoremove:         ptr.From(inputs.FailOnAutoremove),
+		LockTimeout:              ptr.FromDefault(inputs.LockTimeout, 120),
 	}
 
-	if inputs.Name != nil && parameters.Name == nil {
-		parameters.Name = ptr.Of([]string{*inputs.Name})
+	if inputs.Name != nil && inputs.Names == nil {
+		args.Names = []string{*inputs.Name}
 	}
 
-	if parameters.LockTimeout == nil {
-		parameters.LockTimeout = ptr.Of(120)
-	}
-
-	return parameters, nil
+	return args
 }
 
 func (r Apt) updateState(olds AptState, news AptArgs, changed bool) AptState {
@@ -133,11 +127,11 @@ func (r Apt) runApt(
 	ctx context.Context,
 	connection midtypes.Connection,
 	config midtypes.ResourceConfig,
-	parameters ansible.AptParameters,
+	args rpc.AptArgs,
 	dryRun bool,
-) (ansible.AptReturn, error) {
+) (rpc.AptResult, error) {
 	ctx, span := Tracer.Start(ctx, "mid/provider/resource/Apt.runApt", trace.WithAttributes(
-		telemetry.OtelJSON("parameters", parameters),
+		telemetry.OtelJSON("args", args),
 		attribute.Bool("dry_run", dryRun),
 	))
 	defer span.End()
@@ -148,130 +142,78 @@ func (r Apt) runApt(
 		)
 	}
 
-	returnFailed := func(err error) ansible.AptReturn {
-		return ansible.AptReturn{
-			AnsibleCommonReturns: ansible.AnsibleCommonReturns{
-				Changed: true,
-				Failed:  true,
-				Msg:     ptr.Of(err.Error()),
-			},
-		}
-	}
-	returnUnreachable := func(err error) ansible.AptReturn {
-		if err == nil {
-			err = executor.ErrUnreachable
-		}
-		return ansible.AptReturn{
-			AnsibleCommonReturns: ansible.AnsibleCommonReturns{
-				Changed: true,
-				Failed:  false,
-				Msg:     ptr.Of(err.Error()),
-			},
-		}
-	}
-
-	var err error
-	call, err := parameters.ToRPCCall()
-	if err != nil {
-		span.SetStatus(codes.Error, err.Error())
-		return returnFailed(err), err
-	}
-	call.Args.Check = dryRun
+	args.Check = dryRun
 
 	if executor.PreviewUnreachable(ctx, connection, config, dryRun) {
 		span.SetAttributes(attribute.Bool("unreachable", true))
 		span.SetStatus(codes.Ok, "")
-		return returnUnreachable(err), nil
+		return rpc.AptResult{Changed: true}, nil
 	}
 
-	var callResult rpc.RPCResult[rpc.AnsibleExecuteResult]
-	var result ansible.AptReturn
-	for attempt := 1; attempt <= 10; attempt++ {
-		if attempt == 10 {
-			break
-		}
-
+	var result rpc.AptResult
+	var err error
+	for attempt := 1; attempt < 10; attempt++ {
 		attemptCtx, attemptSpan := Tracer.Start(ctx, "mid/provider/resource/Apt.runApt:Attempt", trace.WithAttributes(
 			attribute.Int("retry.attempt", attempt),
 		))
 
-		// TODO: maybe refactor this to use executor.AnsibleExecute?
-		callResult, err = executor.CallAgent[
-			rpc.AnsibleExecuteArgs,
-			rpc.AnsibleExecuteResult,
-		](attemptCtx, connection, config, call)
+		var callResult rpc.RPCResult[rpc.AptResult]
+		callResult, err = executor.CallAgent[rpc.AptArgs, rpc.AptResult](
+			attemptCtx,
+			connection,
+			config,
+			rpc.RPCCall[rpc.AptArgs]{
+				RPCFunction: rpc.RPCApt,
+				Args:        args,
+			},
+		)
 		if err != nil {
+			attemptSpan.End()
 			if errors.Is(err, executor.ErrUnreachable) && dryRun {
 				span.SetAttributes(attribute.Bool("unreachable", true))
 				span.SetStatus(codes.Ok, "")
-				return returnUnreachable(err), nil
+				return rpc.AptResult{Changed: true}, nil
 			}
-			attemptSpan.SetStatus(codes.Error, err.Error())
 			span.SetStatus(codes.Error, err.Error())
-			attemptSpan.End()
-			return returnFailed(err), err
+			return rpc.AptResult{Changed: true}, err
 		}
 
-		result, err = ansible.AptReturnFromRPCResult(callResult)
-		if err != nil {
-			attemptSpan.SetStatus(codes.Error, err.Error())
-			span.SetStatus(codes.Error, err.Error())
-			attemptSpan.End()
-			return returnFailed(err), err
-		}
-
-		shouldRetry := false
-
-		if callResult.Result.Success {
+		result = callResult.Result
+		if callResult.Error == "" {
 			attemptSpan.SetStatus(codes.Ok, "")
-			span.SetStatus(codes.Ok, "")
 			attemptSpan.End()
-			break
+			span.SetStatus(codes.Ok, "")
+			return result, nil
 		}
 
-		errorStr := "running apt failed:"
-		errorStr += fmt.Sprintf(" call_exitcode=%d", callResult.Result.ExitCode)
-		errorStr += fmt.Sprintf(" call_stderr=%s", string(callResult.Result.Stderr))
-		errorStr += fmt.Sprintf(" call_stdout=%s", string(callResult.Result.Stdout))
-		if result.Stderr != nil {
-			errorStr += fmt.Sprintf(" apt_stderr=%s", string(*result.Stderr))
-		}
-		if result.Stdout != nil {
-			errorStr += fmt.Sprintf(" apt_stdout=%s", string(*result.Stdout))
-		}
-		attemptSpan.SetStatus(codes.Error, errorStr)
-		span.SetStatus(codes.Error, errorStr)
-		err = errors.New(errorStr)
-
+		err = fmt.Errorf("running apt failed: %s", callResult.Error)
+		attemptSpan.SetStatus(codes.Error, err.Error())
 		attemptSpan.End()
 
-		if result.Stderr != nil && strings.Contains(string(*result.Stderr), "Unable to acquire the dpkg frontend lock") {
-			shouldRetry = true
-		}
-		if result.Stderr != nil && strings.Contains(string(*result.Stderr), "dpkg frontend lock was locked by another process") {
-			shouldRetry = true
-		}
-		if result.Stderr != nil && strings.Contains(string(*result.Stderr), "dpkg: error: dpkg frontend lock was locked by") {
-			shouldRetry = true
-		}
-		if strings.Contains(result.GetMsg(), "apt-get clean failed") {
-			shouldRetry = true
-		}
-		if strings.Contains(result.GetMsg(), "Problem renaming the file") {
-			shouldRetry = true
-		}
-		if strings.Contains(result.GetMsg(), "Could not get lock") {
-			shouldRetry = true
-		}
-
-		if !shouldRetry {
+		if !r.isRetryableError(callResult.Error) {
 			break
 		}
 
 		time.Sleep(time.Duration(attempt) * 10 * time.Second)
 	}
 
+	span.SetStatus(codes.Error, err.Error())
 	return result, err
+}
+
+func (r Apt) isRetryableError(msg string) bool {
+	for _, substr := range []string{
+		"Unable to acquire the dpkg frontend lock",
+		"dpkg frontend lock was locked by another process",
+		"dpkg: error: dpkg frontend lock was locked by",
+		"Problem renaming the file",
+		"Could not get lock",
+	} {
+		if strings.Contains(msg, substr) {
+			return true
+		}
+	}
+	return false
 }
 
 func (r Apt) Diff(ctx context.Context, req infer.DiffRequest[AptArgs, AptState]) (infer.DiffResponse, error) {
@@ -330,14 +272,7 @@ func (r Apt) Create(ctx context.Context, req infer.CreateRequest[AptArgs]) (infe
 		}, nil
 	}
 
-	parameters, err := r.argsToTaskParameters(req.Inputs)
-	if err != nil {
-		span.SetStatus(codes.Error, err.Error())
-		return infer.CreateResponse[AptState]{
-			ID:     req.Name,
-			Output: state,
-		}, err
-	}
+	parameters := r.argsToTaskParameters(req.Inputs)
 
 	result, err := r.runApt(ctx, connection, config, parameters, req.DryRun)
 	if err != nil {
@@ -348,9 +283,7 @@ func (r Apt) Create(ctx context.Context, req infer.CreateRequest[AptArgs]) (infe
 		}, err
 	}
 
-	if result.PackagesTracked != nil {
-		state.PackagesTracked = *result.PackagesTracked
-	}
+	state.PackagesTracked = result.PackagesTracked
 
 	span.SetStatus(codes.Ok, "")
 	return infer.CreateResponse[AptState]{
@@ -378,15 +311,7 @@ func (r Apt) Read(
 	state := req.State
 	defer span.SetAttributes(telemetry.OtelJSON("pulumi.state", state))
 
-	parameters, err := r.argsToTaskParameters(req.Inputs)
-	if err != nil {
-		span.SetStatus(codes.Error, err.Error())
-		return infer.ReadResponse[AptArgs, AptState]{
-			ID:     req.ID,
-			Inputs: req.Inputs,
-			State:  state,
-		}, err
-	}
+	parameters := r.argsToTaskParameters(req.Inputs)
 
 	result, err := r.runApt(ctx, connection, config, parameters, true)
 	if err != nil {
@@ -403,13 +328,11 @@ func (r Apt) Read(
 		return infer.ReadResponse[AptArgs, AptState]{}, err
 	}
 
-	if result.PackagesTracked != nil {
-		state.PackagesTracked = *result.PackagesTracked
-	}
+	state.PackagesTracked = result.PackagesTracked
 
-	state = r.updateState(state, req.Inputs, result.IsChanged())
+	state = r.updateState(state, req.Inputs, result.Changed)
 
-	if result.IsChanged() && r.canAssumeEnsure(req.Inputs) {
+	if result.Changed && r.canAssumeEnsure(req.Inputs) {
 		if req.Inputs.Ensure != nil && *req.Inputs.Ensure == "absent" {
 			if state.Ensure == nil || *state.Ensure == "absent" {
 				state.Ensure = ptr.Of("present")
@@ -454,13 +377,7 @@ func (r Apt) Update(
 	}
 
 	if (req.Inputs.Ensure != nil && *req.Inputs.Ensure == "absent") || !r.canAssumeEnsure(req.Inputs) {
-		parameters, err := r.argsToTaskParameters(req.Inputs)
-		if err != nil {
-			span.SetStatus(codes.Error, err.Error())
-			return infer.UpdateResponse[AptState]{
-				Output: state,
-			}, err
-		}
+		parameters := r.argsToTaskParameters(req.Inputs)
 
 		result, err := r.runApt(ctx, connection, config, parameters, req.DryRun)
 		if err != nil {
@@ -470,11 +387,9 @@ func (r Apt) Update(
 			}, err
 		}
 
-		if result.PackagesTracked != nil {
-			state.PackagesTracked = *result.PackagesTracked
-		}
+		state.PackagesTracked = result.PackagesTracked
 
-		state := r.updateState(state, req.Inputs, result.IsChanged())
+		state := r.updateState(state, req.Inputs, result.Changed)
 		span.SetStatus(codes.Ok, "")
 		return infer.UpdateResponse[AptState]{
 			Output: state,
@@ -485,13 +400,7 @@ func (r Apt) Update(
 		// FIXME: need to detect if we switch from specifying `name`/`names` to
 		// `deb` and vice versa.
 
-		parameters, err := r.argsToTaskParameters(req.Inputs)
-		if err != nil {
-			span.SetStatus(codes.Error, err.Error())
-			return infer.UpdateResponse[AptState]{
-				Output: state,
-			}, err
-		}
+		parameters := r.argsToTaskParameters(req.Inputs)
 
 		result, err := r.runApt(ctx, connection, config, parameters, req.DryRun)
 		if err != nil {
@@ -501,11 +410,9 @@ func (r Apt) Update(
 			}, err
 		}
 
-		if result.PackagesTracked != nil {
-			state.PackagesTracked = *result.PackagesTracked
-		}
+		state.PackagesTracked = result.PackagesTracked
 
-		state := r.updateState(state, req.Inputs, result.IsChanged())
+		state := r.updateState(state, req.Inputs, result.Changed)
 		span.SetStatus(codes.Ok, "")
 		return infer.UpdateResponse[AptState]{
 			Output: state,
@@ -568,15 +475,9 @@ func (r Apt) Update(
 	changed := false
 
 	if len(absents) > 0 {
-		parameters, err := r.argsToTaskParameters(req.Inputs)
-		if err != nil {
-			span.SetStatus(codes.Error, err.Error())
-			return infer.UpdateResponse[AptState]{
-				Output: state,
-			}, err
-		}
-		parameters.Name = &absents
-		parameters.State = ansible.OptionalAptState("absent")
+		parameters := r.argsToTaskParameters(req.Inputs)
+		parameters.Names = absents
+		parameters.State = "absent"
 		result, err := r.runApt(ctx, connection, config, parameters, req.DryRun)
 		if err != nil {
 			span.SetStatus(codes.Error, err.Error())
@@ -584,26 +485,20 @@ func (r Apt) Update(
 				Output: state,
 			}, err
 		}
-		if result.IsChanged() {
+		if result.Changed {
 			changed = true
 		}
 		if result.PackagesTracked != nil {
 			state.PackagesTracked = slices.DeleteFunc(state.PackagesTracked, func(tracked string) bool {
-				return slices.Contains(*result.PackagesTracked, tracked)
+				return slices.Contains(result.PackagesTracked, tracked)
 			})
 		}
 	}
 
 	if len(presents) > 0 {
-		parameters, err := r.argsToTaskParameters(req.Inputs)
-		if err != nil {
-			span.SetStatus(codes.Error, err.Error())
-			return infer.UpdateResponse[AptState]{
-				Output: state,
-			}, err
-		}
-		parameters.Name = &presents
-		parameters.State = ansible.OptionalAptState(newState)
+		parameters := r.argsToTaskParameters(req.Inputs)
+		parameters.Names = presents
+		parameters.State = newState
 		result, err := r.runApt(ctx, connection, config, parameters, req.DryRun)
 		if err != nil {
 			span.SetStatus(codes.Error, err.Error())
@@ -611,11 +506,11 @@ func (r Apt) Update(
 				Output: state,
 			}, err
 		}
-		if result.IsChanged() {
+		if result.Changed {
 			changed = true
 		}
 		if result.PackagesTracked != nil {
-			for _, tracked := range *result.PackagesTracked {
+			for _, tracked := range result.PackagesTracked {
 				if !slices.Contains(state.PackagesTracked, tracked) {
 					state.PackagesTracked = append(state.PackagesTracked, tracked)
 				}
@@ -652,19 +547,19 @@ func (r Apt) Delete(ctx context.Context, req infer.DeleteRequest[AptState]) (inf
 	connection := midtypes.GetConnection(ctx, req.State.Connection)
 	config := midtypes.GetResourceConfig(ctx, req.State.Config)
 
-	parameters, err := r.argsToTaskParameters(req.State.AptArgs)
-	parameters.State = ansible.OptionalAptState("absent")
-	if err != nil {
-		span.SetStatus(codes.Error, err.Error())
-		return infer.DeleteResponse{}, err
+	parameters := r.argsToTaskParameters(req.State.AptArgs)
+	if slices.Equal(parameters.Names, []string{"*"}) {
+		span.SetStatus(codes.Ok, "")
+		return infer.DeleteResponse{}, nil
+	}
+	parameters.State = "absent"
+
+	if parameters.Deb != "" {
+		parameters.Deb = ""
+		parameters.Names = req.State.PackagesTracked
 	}
 
-	if parameters.Deb != nil {
-		parameters.Deb = nil
-		parameters.Name = ptr.Of(req.State.PackagesTracked)
-	}
-
-	_, err = r.runApt(ctx, connection, config, parameters, false)
+	_, err := r.runApt(ctx, connection, config, parameters, false)
 	if err != nil {
 		if errors.Is(err, executor.ErrUnreachable) && config.GetDeleteUnreachable() {
 			span.SetAttributes(attribute.Bool("unreachable", true))

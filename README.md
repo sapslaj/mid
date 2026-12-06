@@ -3,7 +3,10 @@
 Pulumi-native configuration management
 
 > [!CAUTION]
-> This provider is PRE-ALPHA software and _NOT_ fit for production use!
+> This provider is ALPHA software. Use with caution!
+
+> [!NOTE]
+> Disclaimer: Some minor parts of this project were written with AI.
 
 mid combines the simplicity of Ansible, the declarativeness of Nix, and the
 power of Pulumi to make server configuration management simple, easy, and fast.

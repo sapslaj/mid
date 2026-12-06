@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/sapslaj/mid/agent/ansible"
+	"github.com/sapslaj/mid/agent/rpc"
 	"github.com/sapslaj/mid/pkg/ptr"
 )
 
@@ -14,16 +14,16 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 
 	tests := map[string]struct {
 		input           AptArgs
-		expected        ansible.AptParameters
+		expected        rpc.AptArgs
 		canAssumeEnsure bool
 	}{
 		"install single package": {
 			input: AptArgs{
 				Name: ptr.Of("vim"),
 			},
-			expected: ansible.AptParameters{
-				Name:        ptr.Of([]string{"vim"}),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:       []string{"vim"},
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -32,9 +32,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				Names: ptr.Of([]string{"vim"}),
 			},
-			expected: ansible.AptParameters{
-				Name:        ptr.Of([]string{"vim"}),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:       []string{"vim"},
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -43,9 +43,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				Names: ptr.Of([]string{"vim", "emacs"}),
 			},
-			expected: ansible.AptParameters{
-				Name:        ptr.Of([]string{"vim", "emacs"}),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:       []string{"vim", "emacs"},
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -55,10 +55,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				Name:        ptr.Of("vim"),
 				UpdateCache: ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				Name:        ptr.Of([]string{"vim"}),
-				UpdateCache: ptr.Of(true),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:       []string{"vim"},
+				UpdateCache: true,
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -68,10 +68,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				Name:   ptr.Of("emacs"),
 				Ensure: ptr.Of("absent"),
 			},
-			expected: ansible.AptParameters{
-				Name:        ptr.Of([]string{"emacs"}),
-				State:       ansible.OptionalAptState("absent"),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:       []string{"emacs"},
+				State:       "absent",
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -81,10 +81,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				Name:           ptr.Of("emacs"),
 				AllowDowngrade: ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				Name:           ptr.Of([]string{"emacs"}),
-				AllowDowngrade: ptr.Of(true),
-				LockTimeout:    ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:          []string{"emacs"},
+				AllowDowngrade: true,
+				LockTimeout:    120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -94,10 +94,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				Name:             ptr.Of("vim"),
 				FailOnAutoremove: ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				Name:             ptr.Of([]string{"vim"}),
-				FailOnAutoremove: ptr.Of(true),
-				LockTimeout:      ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:            []string{"vim"},
+				FailOnAutoremove: true,
+				LockTimeout:      120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -107,10 +107,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				Name:              ptr.Of("vim"),
 				InstallRecommends: ptr.Of(false),
 			},
-			expected: ansible.AptParameters{
-				Name:              ptr.Of([]string{"vim"}),
+			expected: rpc.AptArgs{
+				Names:             []string{"vim"},
 				InstallRecommends: ptr.Of(false),
-				LockTimeout:       ptr.Of(120),
+				LockTimeout:       120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -120,10 +120,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				Name:   ptr.Of("*"),
 				Ensure: ptr.Of("latest"),
 			},
-			expected: ansible.AptParameters{
-				Name:        ptr.Of([]string{"*"}),
-				State:       ansible.OptionalAptState("latest"),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Names:       []string{"*"},
+				State:       "latest",
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -132,9 +132,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				Upgrade: ptr.Of("dist"),
 			},
-			expected: ansible.AptParameters{
-				Upgrade:     ansible.OptionalAptUpgrade("dist"),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Upgrade:     "dist",
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -143,9 +143,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				UpdateCache: ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				UpdateCache: ptr.Of(true),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				UpdateCache: true,
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -155,10 +155,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				UpdateCache:    ptr.Of(true),
 				CacheValidTime: ptr.Of(3600),
 			},
-			expected: ansible.AptParameters{
-				UpdateCache:    ptr.Of(true),
-				CacheValidTime: ptr.Of(3600),
-				LockTimeout:    ptr.Of(120),
+			expected: rpc.AptArgs{
+				UpdateCache:    true,
+				CacheValidTime: 3600,
+				LockTimeout:    120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -169,11 +169,11 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				UpdateCache: ptr.Of(true),
 				DpkgOptions: ptr.Of("force-confold,force-confdef"),
 			},
-			expected: ansible.AptParameters{
-				Upgrade:     ansible.OptionalAptUpgrade("dist"),
-				UpdateCache: ptr.Of(true),
-				DpkgOptions: ptr.Of("force-confold,force-confdef"),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Upgrade:     "dist",
+				UpdateCache: true,
+				DpkgOptions: "force-confold,force-confdef",
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -182,9 +182,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				Deb: ptr.Of("https://ubuntu.pkgs.org/24.04/ubuntu-universe-amd64/neovim_0.9.5-6ubuntu2_amd64.deb.html"),
 			},
-			expected: ansible.AptParameters{
-				Deb:         ptr.Of("https://ubuntu.pkgs.org/24.04/ubuntu-universe-amd64/neovim_0.9.5-6ubuntu2_amd64.deb.html"),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Deb:         "https://ubuntu.pkgs.org/24.04/ubuntu-universe-amd64/neovim_0.9.5-6ubuntu2_amd64.deb.html",
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: true,
 		},
@@ -193,9 +193,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				Autoclean: ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				Autoclean:   ptr.Of(true),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Autoclean:   true,
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -204,9 +204,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				Autoremove: ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				Autoremove:  ptr.Of(true),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Autoremove:  true,
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -216,10 +216,10 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 				Autoremove: ptr.Of(true),
 				Purge:      ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				Autoremove:  ptr.Of(true),
-				Purge:       ptr.Of(true),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Autoremove:  true,
+				Purge:       true,
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -228,9 +228,9 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 			input: AptArgs{
 				Clean: ptr.Of(true),
 			},
-			expected: ansible.AptParameters{
-				Clean:       ptr.Of(true),
-				LockTimeout: ptr.Of(120),
+			expected: rpc.AptArgs{
+				Clean:       true,
+				LockTimeout: 120,
 			},
 			canAssumeEnsure: false,
 		},
@@ -243,9 +243,8 @@ func TestApt_argsToTaskParameters(t *testing.T) {
 
 			r := Apt{}
 
-			got, err := r.argsToTaskParameters(tc.input)
+			got := r.argsToTaskParameters(tc.input)
 
-			assert.NoError(t, err)
 			assert.Equal(t, tc.expected, got)
 
 			canAssumeEnsure := r.canAssumeEnsure(tc.input)

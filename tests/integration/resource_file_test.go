@@ -266,6 +266,42 @@ func TestResourceFile(t *testing.T) {
 			},
 		},
 
+		"read should detect deletions": {
+			Create: Operation{
+				Inputs: property.NewMap(map[string]property.Value{
+					"path":    property.New("/foo"),
+					"ensure":  property.New("file"),
+					"content": property.New("bar\n"),
+				}),
+			},
+			Updates: []Operation{
+				{
+					Inputs: property.NewMap(map[string]property.Value{
+						"path":    property.New("/foo"),
+						"ensure":  property.New("file"),
+						"content": property.New("bar\n"),
+					}),
+					AssertBeforeCommand: "sudo rm -f /foo",
+					Refresh:             true,
+					ExpectedDiff: &p.DiffResponse{
+						DeleteBeforeReplace: true,
+						HasChanges:          true,
+						DetailedDiff: map[string]p.PropertyDiff{
+							"content": {
+								Kind:      p.Update,
+								InputDiff: false,
+							},
+						},
+					},
+					AssertCommand: `set -eu
+						ls -lah /foo || true
+						test -f /foo
+						grep -q ^bar /foo
+					`,
+				},
+			},
+		},
+
 		"force=true should change directories into files": {
 			Create: Operation{
 				Inputs: property.NewMap(map[string]property.Value{

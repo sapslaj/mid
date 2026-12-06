@@ -12,6 +12,7 @@ type RPCFunction string
 const (
 	RPCAgentPing              RPCFunction = "AgentPing"
 	RPCAnsibleExecute         RPCFunction = "AnsibleExecute"
+	RPCApt                    RPCFunction = "Apt"
 	RPCClose                  RPCFunction = "Close"
 	RPCExec                   RPCFunction = "Exec"
 	RPCFileStat               RPCFunction = "FileStat"
@@ -50,6 +51,13 @@ func ServerRoute(rpcFunction RPCFunction, args any) (any, error) {
 			return nil, err
 		}
 		return AnsibleExecute(targs)
+	case RPCApt:
+		var targs AptArgs
+		targs, err := cast.AnyToJSONT[AptArgs](args)
+		if err != nil {
+			return nil, err
+		}
+		return Apt(targs)
 	case RPCExec:
 		var targs ExecArgs
 		targs, err := cast.AnyToJSONT[ExecArgs](args)

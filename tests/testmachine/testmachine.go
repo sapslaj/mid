@@ -278,7 +278,7 @@ func NewQEMU(t *testing.T, config Config) (*TestMachine, error) {
 			"-netdev", fmt.Sprintf("id=net00,type=user,hostfwd=tcp::%d-:22", tm.SSHPort),
 			"-device", "virtio-net-pci,netdev=net00",
 			"-drive", fmt.Sprintf("if=virtio,format=qcow2,file=%s", img),
-			"-drive", fmt.Sprintf("if=virtio,format=raw,file=%s", path.Join(config.DataPath, string(config.Distro) + "-seed.img")),
+			"-drive", fmt.Sprintf("if=virtio,format=raw,file=%s", path.Join(config.DataPath, string(config.Distro)+"-seed.img")),
 		}
 		if kvm {
 			params = append(params, "-accel", "kvm")
