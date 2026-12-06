@@ -80,6 +80,12 @@ func (FileLineState) ElementType() reflect.Type {
 	return reflect.TypeOf((*fileLineState)(nil)).Elem()
 }
 
+// FileLineExists checks whether an existing FileLine resource with the given ID exists.
+func FileLineExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *FileLineState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("mid:resource:FileLine", id, state, "", opts...)
+}
+
 type fileLineArgs struct {
 	Backrefs     *bool               `pulumi:"backrefs"`
 	Backup       *bool               `pulumi:"backup"`

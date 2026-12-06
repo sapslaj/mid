@@ -76,6 +76,12 @@ func (ExecState) ElementType() reflect.Type {
 	return reflect.TypeOf((*execState)(nil)).Elem()
 }
 
+// ExecExists checks whether an existing Exec resource with the given ID exists.
+func ExecExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *ExecState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("mid:resource:Exec", id, state, "", opts...)
+}
+
 type execArgs struct {
 	Config              *mid.ResourceConfig `pulumi:"config"`
 	Connection          *mid.Connection     `pulumi:"connection"`

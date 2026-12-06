@@ -72,6 +72,12 @@ func (SystemdServiceState) ElementType() reflect.Type {
 	return reflect.TypeOf((*systemdServiceState)(nil)).Elem()
 }
 
+// SystemdServiceExists checks whether an existing SystemdService resource with the given ID exists.
+func SystemdServiceExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *SystemdServiceState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("mid:resource:SystemdService", id, state, "", opts...)
+}
+
 type systemdServiceArgs struct {
 	Config        *mid.ResourceConfig `pulumi:"config"`
 	Connection    *mid.Connection     `pulumi:"connection"`

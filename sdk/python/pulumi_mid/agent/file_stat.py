@@ -244,10 +244,18 @@ class AwaitableFileStatResult(FileStatResult):
 def file_stat(
     calculate_checksum: Optional[_builtins.bool] = None,
     config: Optional[
-        Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+        Union[
+            "_root_inputs.ResourceConfig",
+            "_root_inputs.ResourceConfigDict",
+            "_root_outputs.ResourceConfig",
+        ]
     ] = None,
     connection: Optional[
-        Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]
+        Union[
+            "_root_inputs.Connection",
+            "_root_inputs.ConnectionDict",
+            "_root_outputs.Connection",
+        ]
     ] = None,
     follow_symlinks: Optional[_builtins.bool] = None,
     path: Optional[_builtins.str] = None,
@@ -296,13 +304,23 @@ def file_stat_output(
     config: pulumi.Input[
         Optional[
             Optional[
-                Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+                Union[
+                    "_root_inputs.ResourceConfig",
+                    "_root_inputs.ResourceConfigDict",
+                    "_root_outputs.ResourceConfig",
+                ]
             ]
         ]
     ] = None,
     connection: pulumi.Input[
         Optional[
-            Optional[Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]]
+            Optional[
+                Union[
+                    "_root_inputs.Connection",
+                    "_root_inputs.ConnectionDict",
+                    "_root_outputs.Connection",
+                ]
+            ]
         ]
     ] = None,
     follow_symlinks: pulumi.Input[Optional[Optional[_builtins.bool]]] = None,

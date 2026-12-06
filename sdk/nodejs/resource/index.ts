@@ -15,6 +15,11 @@ export type Apt = import("./apt").Apt;
 export const Apt: typeof import("./apt").Apt = null as any;
 utilities.lazyLoad(exports, ["Apt"], () => require("./apt"));
 
+export { DnfArgs } from "./dnf";
+export type Dnf = import("./dnf").Dnf;
+export const Dnf: typeof import("./dnf").Dnf = null as any;
+utilities.lazyLoad(exports, ["Dnf"], () => require("./dnf"));
+
 export { ExecArgs } from "./exec";
 export type Exec = import("./exec").Exec;
 export const Exec: typeof import("./exec").Exec = null as any;
@@ -63,6 +68,8 @@ const _module = {
         return new AnsibleTaskList(name, <any> undefined, { urn });
       case "mid:resource:Apt":
         return new Apt(name, <any> undefined, { urn });
+      case "mid:resource:Dnf":
+        return new Dnf(name, <any> undefined, { urn });
       case "mid:resource:Exec":
         return new Exec(name, <any> undefined, { urn });
       case "mid:resource:File":

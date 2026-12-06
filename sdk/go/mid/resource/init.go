@@ -25,6 +25,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &AnsibleTaskList{}
 	case "mid:resource:Apt":
 		r = &Apt{}
+	case "mid:resource:Dnf":
+		r = &Dnf{}
 	case "mid:resource:Exec":
 		r = &Exec{}
 	case "mid:resource:File":

@@ -69,12 +69,13 @@ func (val *AnsibleExecuteResult) Defaults() *AnsibleExecuteResult {
 	return &tmp
 }
 func AnsibleExecuteOutput(ctx *pulumi.Context, args AnsibleExecuteOutputArgs, opts ...pulumi.InvokeOption) AnsibleExecuteResultOutput {
-	return pulumi.ToOutputWithContext(ctx.Context(), args).
-		ApplyT(func(v interface{}) (AnsibleExecuteResultOutput, error) {
+	outputArgs := pulumi.ToOutputWithContext(ctx.Context(), args).
+		ApplyT(func(v interface{}) *AnsibleExecuteArgs {
 			args := v.(AnsibleExecuteArgs)
-			options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
-			return ctx.InvokeOutput("mid:agent:ansibleExecute", args.Defaults(), AnsibleExecuteResultOutput{}, options).(AnsibleExecuteResultOutput), nil
-		}).(AnsibleExecuteResultOutput)
+			return args.Defaults()
+		})
+	options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
+	return ctx.InvokeOutput("mid:agent:ansibleExecute", outputArgs, AnsibleExecuteResultOutput{}, options).(AnsibleExecuteResultOutput)
 }
 
 type AnsibleExecuteOutputArgs struct {

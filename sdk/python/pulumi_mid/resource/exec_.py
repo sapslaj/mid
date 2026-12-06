@@ -180,25 +180,34 @@ class Exec(pulumi.CustomResource):
                 Union[
                     "_root_inputs.ResourceConfigArgs",
                     "_root_inputs.ResourceConfigArgsDict",
+                    "_root_outputs.ResourceConfig",
                 ]
             ]
         ] = None,
         connection: pulumi.Input[
             Optional[
-                Union["_root_inputs.ConnectionArgs", "_root_inputs.ConnectionArgsDict"]
+                Union[
+                    "_root_inputs.ConnectionArgs",
+                    "_root_inputs.ConnectionArgsDict",
+                    "_root_outputs.Connection",
+                ]
             ]
         ] = None,
         create: pulumi.Input[
             Optional[
                 Union[
-                    "_root_inputs.ExecCommandArgs", "_root_inputs.ExecCommandArgsDict"
+                    "_root_inputs.ExecCommandArgs",
+                    "_root_inputs.ExecCommandArgsDict",
+                    "_root_outputs.ExecCommand",
                 ]
             ]
         ] = None,
         delete: pulumi.Input[
             Optional[
                 Union[
-                    "_root_inputs.ExecCommandArgs", "_root_inputs.ExecCommandArgsDict"
+                    "_root_inputs.ExecCommandArgs",
+                    "_root_inputs.ExecCommandArgsDict",
+                    "_root_outputs.ExecCommand",
                 ]
             ]
         ] = None,
@@ -220,7 +229,9 @@ class Exec(pulumi.CustomResource):
         update: pulumi.Input[
             Optional[
                 Union[
-                    "_root_inputs.ExecCommandArgs", "_root_inputs.ExecCommandArgsDict"
+                    "_root_inputs.ExecCommandArgs",
+                    "_root_inputs.ExecCommandArgsDict",
+                    "_root_outputs.ExecCommand",
                 ]
             ]
         ] = None,
@@ -268,25 +279,34 @@ class Exec(pulumi.CustomResource):
                 Union[
                     "_root_inputs.ResourceConfigArgs",
                     "_root_inputs.ResourceConfigArgsDict",
+                    "_root_outputs.ResourceConfig",
                 ]
             ]
         ] = None,
         connection: pulumi.Input[
             Optional[
-                Union["_root_inputs.ConnectionArgs", "_root_inputs.ConnectionArgsDict"]
+                Union[
+                    "_root_inputs.ConnectionArgs",
+                    "_root_inputs.ConnectionArgsDict",
+                    "_root_outputs.Connection",
+                ]
             ]
         ] = None,
         create: pulumi.Input[
             Optional[
                 Union[
-                    "_root_inputs.ExecCommandArgs", "_root_inputs.ExecCommandArgsDict"
+                    "_root_inputs.ExecCommandArgs",
+                    "_root_inputs.ExecCommandArgsDict",
+                    "_root_outputs.ExecCommand",
                 ]
             ]
         ] = None,
         delete: pulumi.Input[
             Optional[
                 Union[
-                    "_root_inputs.ExecCommandArgs", "_root_inputs.ExecCommandArgsDict"
+                    "_root_inputs.ExecCommandArgs",
+                    "_root_inputs.ExecCommandArgsDict",
+                    "_root_outputs.ExecCommand",
                 ]
             ]
         ] = None,
@@ -308,7 +328,9 @@ class Exec(pulumi.CustomResource):
         update: pulumi.Input[
             Optional[
                 Union[
-                    "_root_inputs.ExecCommandArgs", "_root_inputs.ExecCommandArgsDict"
+                    "_root_inputs.ExecCommandArgs",
+                    "_root_inputs.ExecCommandArgsDict",
+                    "_root_outputs.ExecCommand",
                 ]
             ]
         ] = None,
@@ -379,6 +401,15 @@ class Exec(pulumi.CustomResource):
         __props__.__dict__["triggers"] = None
         __props__.__dict__["update"] = None
         return Exec(resource_name, opts=opts, __props__=__props__)
+
+    @staticmethod
+    def exists(
+        id: pulumi.Input[str], opts: Optional[pulumi.ResourceOptions] = None
+    ) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        return pulumi.runtime.exists_resource(
+            None, "mid:resource:Exec", id, __props__, opts or pulumi.ResourceOptions()
+        )
 
     @_builtins.property
     @pulumi.getter

@@ -165,10 +165,18 @@ def ansible_execute(
     args: Optional[Mapping[str, Any]] = None,
     check: Optional[_builtins.bool] = None,
     config: Optional[
-        Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+        Union[
+            "_root_inputs.ResourceConfig",
+            "_root_inputs.ResourceConfigDict",
+            "_root_outputs.ResourceConfig",
+        ]
     ] = None,
     connection: Optional[
-        Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]
+        Union[
+            "_root_inputs.Connection",
+            "_root_inputs.ConnectionDict",
+            "_root_outputs.Connection",
+        ]
     ] = None,
     debug_keep_temp_files: Optional[_builtins.bool] = None,
     environment: Optional[Mapping[str, _builtins.str]] = None,
@@ -213,13 +221,23 @@ def ansible_execute_output(
     config: pulumi.Input[
         Optional[
             Optional[
-                Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+                Union[
+                    "_root_inputs.ResourceConfig",
+                    "_root_inputs.ResourceConfigDict",
+                    "_root_outputs.ResourceConfig",
+                ]
             ]
         ]
     ] = None,
     connection: pulumi.Input[
         Optional[
-            Optional[Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]]
+            Optional[
+                Union[
+                    "_root_inputs.Connection",
+                    "_root_inputs.ConnectionDict",
+                    "_root_outputs.Connection",
+                ]
+            ]
         ]
     ] = None,
     debug_keep_temp_files: pulumi.Input[Optional[Optional[_builtins.bool]]] = None,

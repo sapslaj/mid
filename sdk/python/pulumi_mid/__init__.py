@@ -37,6 +37,7 @@ _utilities.register(
   "classes": {
    "mid:resource:AnsibleTaskList": "AnsibleTaskList",
    "mid:resource:Apt": "Apt",
+   "mid:resource:Dnf": "Dnf",
    "mid:resource:Exec": "Exec",
    "mid:resource:File": "File",
    "mid:resource:FileLine": "FileLine",

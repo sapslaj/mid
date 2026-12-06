@@ -15,6 +15,7 @@ else:
     from typing_extensions import NotRequired, TypedDict, TypeAlias
 from .. import _utilities
 from .. import _inputs as _root_inputs
+from .. import outputs as _root_outputs
 
 __all__ = [
     "AgentPingResult",
@@ -55,10 +56,18 @@ class AwaitableAgentPingResult(AgentPingResult):
 
 def agent_ping(
     config: Optional[
-        Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+        Union[
+            "_root_inputs.ResourceConfig",
+            "_root_inputs.ResourceConfigDict",
+            "_root_outputs.ResourceConfig",
+        ]
     ] = None,
     connection: Optional[
-        Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]
+        Union[
+            "_root_inputs.Connection",
+            "_root_inputs.ConnectionDict",
+            "_root_outputs.Connection",
+        ]
     ] = None,
     ping: Optional[_builtins.str] = None,
     opts: Optional[pulumi.InvokeOptions] = None,
@@ -84,13 +93,23 @@ def agent_ping_output(
     config: pulumi.Input[
         Optional[
             Optional[
-                Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+                Union[
+                    "_root_inputs.ResourceConfig",
+                    "_root_inputs.ResourceConfigDict",
+                    "_root_outputs.ResourceConfig",
+                ]
             ]
         ]
     ] = None,
     connection: pulumi.Input[
         Optional[
-            Optional[Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]]
+            Optional[
+                Union[
+                    "_root_inputs.Connection",
+                    "_root_inputs.ConnectionDict",
+                    "_root_outputs.Connection",
+                ]
+            ]
         ]
     ] = None,
     ping: pulumi.Input[Optional[Optional[_builtins.str]]] = None,

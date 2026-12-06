@@ -154,10 +154,18 @@ class AwaitableExecResult(ExecResult):
 def exec_(
     command: Optional[Sequence[_builtins.str]] = None,
     config: Optional[
-        Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+        Union[
+            "_root_inputs.ResourceConfig",
+            "_root_inputs.ResourceConfigDict",
+            "_root_outputs.ResourceConfig",
+        ]
     ] = None,
     connection: Optional[
-        Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]
+        Union[
+            "_root_inputs.Connection",
+            "_root_inputs.ConnectionDict",
+            "_root_outputs.Connection",
+        ]
     ] = None,
     dir: Optional[_builtins.str] = None,
     environment: Optional[Mapping[str, _builtins.str]] = None,
@@ -201,13 +209,23 @@ def exec__output(
     config: pulumi.Input[
         Optional[
             Optional[
-                Union["_root_inputs.ResourceConfig", "_root_inputs.ResourceConfigDict"]
+                Union[
+                    "_root_inputs.ResourceConfig",
+                    "_root_inputs.ResourceConfigDict",
+                    "_root_outputs.ResourceConfig",
+                ]
             ]
         ]
     ] = None,
     connection: pulumi.Input[
         Optional[
-            Optional[Union["_root_inputs.Connection", "_root_inputs.ConnectionDict"]]
+            Optional[
+                Union[
+                    "_root_inputs.Connection",
+                    "_root_inputs.ConnectionDict",
+                    "_root_outputs.Connection",
+                ]
+            ]
         ]
     ] = None,
     dir: pulumi.Input[Optional[Optional[_builtins.str]]] = None,

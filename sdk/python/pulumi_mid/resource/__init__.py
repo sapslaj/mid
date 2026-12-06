@@ -9,6 +9,7 @@ import typing
 # Export this package's modules as members:
 from .ansible_task_list import *
 from .apt import *
+from .dnf import *
 from .exec_ import *
 from .file import *
 from .file_line import *

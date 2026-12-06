@@ -68,6 +68,12 @@ func (AnsibleTaskListState) ElementType() reflect.Type {
 	return reflect.TypeOf((*ansibleTaskListState)(nil)).Elem()
 }
 
+// AnsibleTaskListExists checks whether an existing AnsibleTaskList resource with the given ID exists.
+func AnsibleTaskListExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AnsibleTaskListState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("mid:resource:AnsibleTaskList", id, state, "", opts...)
+}
+
 type ansibleTaskListArgs struct {
 	Config     *mid.ResourceConfig      `pulumi:"config"`
 	Connection *mid.Connection          `pulumi:"connection"`

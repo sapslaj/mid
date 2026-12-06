@@ -14,6 +14,7 @@ if sys.version_info >= (3, 11):
 else:
     from typing_extensions import NotRequired, TypedDict, TypeAlias
 from . import _utilities
+from . import outputs
 from ._inputs import *
 
 __all__ = ["ProviderArgs", "Provider"]
@@ -87,7 +88,9 @@ class Provider(pulumi.ProviderResource):
         opts: Optional[pulumi.ResourceOptions] = None,
         check: pulumi.Input[Optional[_builtins.bool]] = None,
         connection: pulumi.Input[
-            Optional[Union["ConnectionArgs", "ConnectionArgsDict"]]
+            Optional[
+                Union["ConnectionArgs", "ConnectionArgsDict", "outputs.Connection"]
+            ]
         ] = None,
         delete_unreachable: pulumi.Input[Optional[_builtins.bool]] = None,
         parallel: pulumi.Input[Optional[_builtins.int]] = None,
@@ -132,7 +135,9 @@ class Provider(pulumi.ProviderResource):
         opts: Optional[pulumi.ResourceOptions] = None,
         check: pulumi.Input[Optional[_builtins.bool]] = None,
         connection: pulumi.Input[
-            Optional[Union["ConnectionArgs", "ConnectionArgsDict"]]
+            Optional[
+                Union["ConnectionArgs", "ConnectionArgsDict", "outputs.Connection"]
+            ]
         ] = None,
         delete_unreachable: pulumi.Input[Optional[_builtins.bool]] = None,
         parallel: pulumi.Input[Optional[_builtins.int]] = None,

@@ -75,12 +75,13 @@ func (val *FileStatResult) Defaults() *FileStatResult {
 	return &tmp
 }
 func FileStatOutput(ctx *pulumi.Context, args FileStatOutputArgs, opts ...pulumi.InvokeOption) FileStatResultOutput {
-	return pulumi.ToOutputWithContext(ctx.Context(), args).
-		ApplyT(func(v interface{}) (FileStatResultOutput, error) {
+	outputArgs := pulumi.ToOutputWithContext(ctx.Context(), args).
+		ApplyT(func(v interface{}) *FileStatArgs {
 			args := v.(FileStatArgs)
-			options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
-			return ctx.InvokeOutput("mid:agent:fileStat", args.Defaults(), FileStatResultOutput{}, options).(FileStatResultOutput), nil
-		}).(FileStatResultOutput)
+			return args.Defaults()
+		})
+	options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
+	return ctx.InvokeOutput("mid:agent:fileStat", outputArgs, FileStatResultOutput{}, options).(FileStatResultOutput)
 }
 
 type FileStatOutputArgs struct {

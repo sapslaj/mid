@@ -117,12 +117,17 @@ class Package(pulumi.CustomResource):
                 Union[
                     "_root_inputs.ResourceConfigArgs",
                     "_root_inputs.ResourceConfigArgsDict",
+                    "_root_outputs.ResourceConfig",
                 ]
             ]
         ] = None,
         connection: pulumi.Input[
             Optional[
-                Union["_root_inputs.ConnectionArgs", "_root_inputs.ConnectionArgsDict"]
+                Union[
+                    "_root_inputs.ConnectionArgs",
+                    "_root_inputs.ConnectionArgsDict",
+                    "_root_outputs.Connection",
+                ]
             ]
         ] = None,
         ensure: pulumi.Input[Optional[_builtins.str]] = None,
@@ -180,12 +185,17 @@ class Package(pulumi.CustomResource):
                 Union[
                     "_root_inputs.ResourceConfigArgs",
                     "_root_inputs.ResourceConfigArgsDict",
+                    "_root_outputs.ResourceConfig",
                 ]
             ]
         ] = None,
         connection: pulumi.Input[
             Optional[
-                Union["_root_inputs.ConnectionArgs", "_root_inputs.ConnectionArgsDict"]
+                Union[
+                    "_root_inputs.ConnectionArgs",
+                    "_root_inputs.ConnectionArgsDict",
+                    "_root_outputs.Connection",
+                ]
             ]
         ] = None,
         ensure: pulumi.Input[Optional[_builtins.str]] = None,
@@ -250,6 +260,19 @@ class Package(pulumi.CustomResource):
         __props__.__dict__["names"] = None
         __props__.__dict__["triggers"] = None
         return Package(resource_name, opts=opts, __props__=__props__)
+
+    @staticmethod
+    def exists(
+        id: pulumi.Input[str], opts: Optional[pulumi.ResourceOptions] = None
+    ) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        return pulumi.runtime.exists_resource(
+            None,
+            "mid:resource:Package",
+            id,
+            __props__,
+            opts or pulumi.ResourceOptions(),
+        )
 
     @_builtins.property
     @pulumi.getter

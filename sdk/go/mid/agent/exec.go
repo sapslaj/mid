@@ -68,12 +68,13 @@ func (val *ExecResult) Defaults() *ExecResult {
 	return &tmp
 }
 func ExecOutput(ctx *pulumi.Context, args ExecOutputArgs, opts ...pulumi.InvokeOption) ExecResultOutput {
-	return pulumi.ToOutputWithContext(ctx.Context(), args).
-		ApplyT(func(v interface{}) (ExecResultOutput, error) {
+	outputArgs := pulumi.ToOutputWithContext(ctx.Context(), args).
+		ApplyT(func(v interface{}) *ExecArgs {
 			args := v.(ExecArgs)
-			options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
-			return ctx.InvokeOutput("mid:agent:exec", args.Defaults(), ExecResultOutput{}, options).(ExecResultOutput), nil
-		}).(ExecResultOutput)
+			return args.Defaults()
+		})
+	options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
+	return ctx.InvokeOutput("mid:agent:exec", outputArgs, ExecResultOutput{}, options).(ExecResultOutput)
 }
 
 type ExecOutputArgs struct {

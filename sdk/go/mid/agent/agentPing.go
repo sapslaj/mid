@@ -45,12 +45,13 @@ type AgentPingResult struct {
 }
 
 func AgentPingOutput(ctx *pulumi.Context, args AgentPingOutputArgs, opts ...pulumi.InvokeOption) AgentPingResultOutput {
-	return pulumi.ToOutputWithContext(ctx.Context(), args).
-		ApplyT(func(v interface{}) (AgentPingResultOutput, error) {
+	outputArgs := pulumi.ToOutputWithContext(ctx.Context(), args).
+		ApplyT(func(v interface{}) *AgentPingArgs {
 			args := v.(AgentPingArgs)
-			options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
-			return ctx.InvokeOutput("mid:agent:agentPing", args.Defaults(), AgentPingResultOutput{}, options).(AgentPingResultOutput), nil
-		}).(AgentPingResultOutput)
+			return args.Defaults()
+		})
+	options := pulumi.InvokeOutputOptions{InvokeOptions: internal.PkgInvokeDefaultOpts(opts)}
+	return ctx.InvokeOutput("mid:agent:agentPing", outputArgs, AgentPingResultOutput{}, options).(AgentPingResultOutput)
 }
 
 type AgentPingOutputArgs struct {

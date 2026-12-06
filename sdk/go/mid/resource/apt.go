@@ -88,6 +88,12 @@ func (AptState) ElementType() reflect.Type {
 	return reflect.TypeOf((*aptState)(nil)).Elem()
 }
 
+// AptExists checks whether an existing Apt resource with the given ID exists.
+func AptExists(ctx *pulumi.Context,
+	id pulumi.StringInput, state *AptState, opts ...pulumi.ResourceOption) pulumi.BoolOutput {
+	return ctx.ExistsResource("mid:resource:Apt", id, state, "", opts...)
+}
+
 type aptArgs struct {
 	AllowChangeHeldPackages  *bool               `pulumi:"allowChangeHeldPackages"`
 	AllowDowngrade           *bool               `pulumi:"allowDowngrade"`

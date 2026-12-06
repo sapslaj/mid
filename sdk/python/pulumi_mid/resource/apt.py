@@ -394,12 +394,17 @@ class Apt(pulumi.CustomResource):
                 Union[
                     "_root_inputs.ResourceConfigArgs",
                     "_root_inputs.ResourceConfigArgsDict",
+                    "_root_outputs.ResourceConfig",
                 ]
             ]
         ] = None,
         connection: pulumi.Input[
             Optional[
-                Union["_root_inputs.ConnectionArgs", "_root_inputs.ConnectionArgsDict"]
+                Union[
+                    "_root_inputs.ConnectionArgs",
+                    "_root_inputs.ConnectionArgsDict",
+                    "_root_outputs.Connection",
+                ]
             ]
         ] = None,
         deb: pulumi.Input[Optional[_builtins.str]] = None,
@@ -479,12 +484,17 @@ class Apt(pulumi.CustomResource):
                 Union[
                     "_root_inputs.ResourceConfigArgs",
                     "_root_inputs.ResourceConfigArgsDict",
+                    "_root_outputs.ResourceConfig",
                 ]
             ]
         ] = None,
         connection: pulumi.Input[
             Optional[
-                Union["_root_inputs.ConnectionArgs", "_root_inputs.ConnectionArgsDict"]
+                Union[
+                    "_root_inputs.ConnectionArgs",
+                    "_root_inputs.ConnectionArgsDict",
+                    "_root_outputs.Connection",
+                ]
             ]
         ] = None,
         deb: pulumi.Input[Optional[_builtins.str]] = None,
@@ -614,6 +624,15 @@ class Apt(pulumi.CustomResource):
         __props__.__dict__["update_cache_retry_max_delay"] = None
         __props__.__dict__["upgrade"] = None
         return Apt(resource_name, opts=opts, __props__=__props__)
+
+    @staticmethod
+    def exists(
+        id: pulumi.Input[str], opts: Optional[pulumi.ResourceOptions] = None
+    ) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        return pulumi.runtime.exists_resource(
+            None, "mid:resource:Apt", id, __props__, opts or pulumi.ResourceOptions()
+        )
 
     @_builtins.property
     @pulumi.getter(name="allowChangeHeldPackages")
