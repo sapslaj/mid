@@ -14,6 +14,7 @@ const (
 	RPCAnsibleExecute         RPCFunction = "AnsibleExecute"
 	RPCApt                    RPCFunction = "Apt"
 	RPCClose                  RPCFunction = "Close"
+	RPCDnf                    RPCFunction = "Dnf"
 	RPCExec                   RPCFunction = "Exec"
 	RPCFileStat               RPCFunction = "FileStat"
 	RPCSystemdUnitShortStatus RPCFunction = "SystemdUnitShortStatus"
@@ -58,6 +59,13 @@ func ServerRoute(rpcFunction RPCFunction, args any) (any, error) {
 			return nil, err
 		}
 		return Apt(targs)
+	case RPCDnf:
+		var targs DnfArgs
+		targs, err := cast.AnyToJSONT[DnfArgs](args)
+		if err != nil {
+			return nil, err
+		}
+		return Dnf(targs)
 	case RPCExec:
 		var targs ExecArgs
 		targs, err := cast.AnyToJSONT[ExecArgs](args)

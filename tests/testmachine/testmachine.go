@@ -36,6 +36,7 @@ type Distro string
 const (
 	Ubuntu Distro = "ubuntu"
 	Rocky  Distro = "rocky"
+	Fedora Distro = "fedora"
 )
 
 type Config struct {
@@ -101,6 +102,8 @@ func New(t *testing.T, config Config) (*TestMachine, error) {
 			config.SSHUsername = "ubuntu"
 		case Rocky:
 			config.SSHUsername = "rocky"
+		case Fedora:
+			config.SSHUsername = "fedora"
 		}
 	}
 	t.Logf("testmachine: using ssh username %q", config.SSHUsername)
@@ -259,6 +262,13 @@ func NewQEMU(t *testing.T, config Config) (*TestMachine, error) {
 		err = DownloadQEMUImage(
 			t,
 			"https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2",
+			img,
+		)
+	case Fedora:
+		img = path.Join(config.DataPath, "Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2")
+		err = DownloadQEMUImage(
+			t,
+			"https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
 			img,
 		)
 	}

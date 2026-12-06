@@ -60,6 +60,7 @@ func Provider() (p.Provider, error) {
 		WithResources(
 			infer.Resource(&resource.AnsibleTaskList{}),
 			infer.Resource(&resource.Apt{}),
+			infer.Resource(&resource.Dnf{}),
 			infer.Resource(&resource.Exec{}),
 			infer.Resource(&resource.File{}),
 			infer.Resource(&resource.FileLine{}),

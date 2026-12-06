@@ -229,7 +229,7 @@ func (a *aptRun) deb() error {
 
 	debPath := a.args.Deb
 	if strings.Contains(debPath, "://") {
-		downloaded, err := downloadAptDeb(debPath)
+		downloaded, err := downloadToTemp(debPath, "mid-apt-*.deb")
 		if err != nil {
 			return err
 		}
@@ -529,7 +529,7 @@ func parseAptControlFields(stdout []byte) map[string]string {
 	return fields
 }
 
-func downloadAptDeb(url string) (string, error) {
+func downloadToTemp(url string, pattern string) (string, error) {
 	resp, err := http.Get(url)
 	if err != nil {
 		return "", err
@@ -539,7 +539,7 @@ func downloadAptDeb(url string) (string, error) {
 		return "", fmt.Errorf("downloading %s: %s", url, resp.Status)
 	}
 
-	f, err := os.CreateTemp("", "mid-apt-*.deb")
+	f, err := os.CreateTemp("", pattern)
 	if err != nil {
 		return "", err
 	}
