@@ -53,6 +53,12 @@ type ConnectionState struct {
 
 var AgentPool = syncmap.Map[uint64, *ConnectionState]{}
 
+func BuildSSHClient(ctx context.Context, sshConfig *ssh.ClientConfig, endpoint string, maxAttempts int) (*ssh.Client, error) {
+	return DialWithRetry(ctx, "Dial", maxAttempts, func() (*ssh.Client, error) {
+		return ssh.Dial("tcp", endpoint, sshConfig)
+	})
+}
+
 func (cs *ConnectionState) SetupAgent(ctx context.Context) error {
 	ctx, span := Tracer.Start(ctx, "mid/provider/executor.ConnectionState.SetupAgent", trace.WithAttributes(
 		attribute.String("exec.strategy", "rpc"),
@@ -103,9 +109,7 @@ func (cs *ConnectionState) SetupAgent(ctx context.Context) error {
 		return err
 	}
 
-	sshClient, err := DialWithRetry(ctx, "Dial", 10, func() (*ssh.Client, error) {
-		return ssh.Dial("tcp", endpoint, sshConfig)
-	})
+	sshClient, err := BuildSSHClient(ctx, sshConfig, endpoint, 10)
 	if err != nil {
 		logger.ErrorContext(ctx, "SetupAgent: error dialing", slog.Any("error", err))
 		cs.Reachable = false
@@ -327,9 +331,7 @@ func CanConnect(
 		cs.Unreachable = true
 		return false, err
 	}
-	sshClient, err := DialWithRetry(ctx, "Dial", maxAttempts, func() (*ssh.Client, error) {
-		return ssh.Dial("tcp", endpoint, sshConfig)
-	})
+	sshClient, err := BuildSSHClient(ctx, sshConfig, endpoint, maxAttempts)
 	if err != nil {
 		logger.With(
 			slog.Bool("agent.can_connect", false),

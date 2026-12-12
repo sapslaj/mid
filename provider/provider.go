@@ -75,6 +75,7 @@ func Provider() (p.Provider, error) {
 			infer.Function(&agent.AnsibleExecute{}),
 			infer.Function(&agent.Exec{}),
 			infer.Function(&agent.FileStat{}),
+			infer.Function(&agent.RawCommand{}),
 		).
 		Build()
 }
