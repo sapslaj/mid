@@ -1,4 +1,4 @@
-package tests
+package file_line
 
 import (
 	"testing"
@@ -6,15 +6,17 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
 	p "github.com/sapslaj/mid/pkg/providerfw"
 
+	"github.com/sapslaj/mid/tests/integration"
+
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
 func TestResourceFileLine(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"line modification in existing file": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/etc/default/motd-news"),
 					"line":   property.New("ENABLED=0"),
@@ -44,7 +46,7 @@ EOF
 `,
 				AssertCommand: "grep -q ^ENABLED=0 /etc/default/motd-news",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":   property.New("/etc/default/motd-news"),
@@ -57,7 +59,7 @@ EOF
 		},
 
 		"line addition in existing file": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/etc/default/motd-news"),
 					"line":   property.New("ENABLED=0"),
@@ -81,7 +83,7 @@ EOF
 `,
 				AssertCommand: "grep -q ^ENABLED=0 /etc/default/motd-news",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":   property.New("/etc/default/motd-news"),
@@ -94,7 +96,7 @@ EOF
 		},
 
 		"line deletion in existing file": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/etc/default/motd-news"),
 					"regexp": property.New("^ENABLED"),
@@ -124,7 +126,7 @@ EOF
 `,
 				AssertCommand: "! grep -q ^ENABLED /etc/default/motd-news",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":   property.New("/etc/default/motd-news"),
@@ -137,7 +139,7 @@ EOF
 		},
 
 		"line addition and updates to new file with create=true": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/fileline"),
 					"line":   property.New("foo bar baz"),
@@ -151,7 +153,7 @@ EOF
 				}),
 				AssertCommand: "grep -F 'foo bar baz' /fileline",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":   property.New("/fileline"),
@@ -200,7 +202,7 @@ EOF
 		},
 
 		"line updates": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/fileline"),
 					"line":   property.New("foo bar baz"),
@@ -209,7 +211,7 @@ EOF
 				AssertBeforeCommand: "sudo touch /fileline",
 				AssertCommand:       "grep -F 'foo bar baz' /fileline",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":   property.New("/fileline"),
@@ -306,7 +308,7 @@ EOF
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.DockerBackend,
 			})
 			defer harness.Close()

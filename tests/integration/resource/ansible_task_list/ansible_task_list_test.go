@@ -1,4 +1,4 @@
-package tests
+package ansible_task_list
 
 import (
 	"testing"
@@ -7,15 +7,17 @@ import (
 	p "github.com/sapslaj/mid/pkg/providerfw"
 	"github.com/stretchr/testify/assert"
 
+	"github.com/sapslaj/mid/tests/integration"
+
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
 func TestResourceAnsibleTaskList(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"runs tasks in order": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"tasks": property.New(map[string]property.Value{
 						"create": property.New([]property.Value{
@@ -84,7 +86,7 @@ func TestResourceAnsibleTaskList(t *testing.T) {
 					})
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"tasks": property.New(map[string]property.Value{
@@ -294,7 +296,7 @@ func TestResourceAnsibleTaskList(t *testing.T) {
 		},
 
 		"ignore errors": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"tasks": property.New(map[string]property.Value{
 						"create": property.New([]property.Value{
@@ -328,7 +330,7 @@ func TestResourceAnsibleTaskList(t *testing.T) {
 					assert.False(t, task.Get("success").AsBool())
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"tasks": property.New(map[string]property.Value{
@@ -377,7 +379,7 @@ func TestResourceAnsibleTaskList(t *testing.T) {
 		},
 
 		"omitted update will use create": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"tasks": property.New(map[string]property.Value{
 						"create": property.New([]property.Value{
@@ -416,7 +418,7 @@ func TestResourceAnsibleTaskList(t *testing.T) {
 					})
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"tasks": property.New(map[string]property.Value{
@@ -507,7 +509,7 @@ func TestResourceAnsibleTaskList(t *testing.T) {
 		},
 
 		"omitted delete will do nothing": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"tasks": property.New(map[string]property.Value{
 						"create": property.New([]property.Value{
@@ -567,7 +569,7 @@ func TestResourceAnsibleTaskList(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.DockerBackend,
 			})
 			defer harness.Close()

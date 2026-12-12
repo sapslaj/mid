@@ -1,4 +1,4 @@
-package tests
+package systemd_service
 
 import (
 	"testing"
@@ -6,15 +6,17 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
 	p "github.com/sapslaj/mid/pkg/providerfw"
 
+	"github.com/sapslaj/mid/tests/integration"
+
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
 func TestResourceSystemdService(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"start service": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":   property.New("cron.service"),
 					"ensure": property.New("started"),
@@ -39,7 +41,7 @@ func TestResourceSystemdService(t *testing.T) {
 		},
 
 		"start and enable service": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":    property.New("cron.service"),
 					"ensure":  property.New("started"),
@@ -65,7 +67,7 @@ func TestResourceSystemdService(t *testing.T) {
 		},
 
 		"enable service without start": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":    property.New("cron.service"),
 					"enabled": property.New(true),
@@ -90,7 +92,7 @@ func TestResourceSystemdService(t *testing.T) {
 		},
 
 		"service unit not defined during create preview": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":    property.New("mid-systemd-service-test.service"),
 					"ensure":  property.New("started"),
@@ -121,7 +123,7 @@ systemctl status mid-systemd-service-test.service || true
 		},
 
 		"restarts service on refresh": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":   property.New("cron.service"),
 					"ensure": property.New("started"),
@@ -135,7 +137,7 @@ systemctl status mid-systemd-service-test.service || true
 					journalctl | tail -n 10
 				`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				// Don't reload without refresh changes
 				{
 					Inputs: property.NewMap(map[string]property.Value{
@@ -191,7 +193,7 @@ systemctl status mid-systemd-service-test.service || true
 		},
 
 		"restarts service on create if refresh triggers are defined": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":   property.New("cron.service"),
 					"ensure": property.New("started"),
@@ -214,7 +216,7 @@ systemctl status mid-systemd-service-test.service || true
 		},
 
 		"does not restart service on create if refresh triggers are not defined": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":   property.New("cron.service"),
 					"ensure": property.New("started"),
@@ -233,7 +235,7 @@ systemctl status mid-systemd-service-test.service || true
 		},
 
 		"daemon-reload": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"daemonReload": property.New(true),
 					"triggers": property.New(property.NewMap(map[string]property.Value{
@@ -248,7 +250,7 @@ systemctl status mid-systemd-service-test.service || true
 					journalctl | tail -n 10 | grep -F "Reloading finished in"
 				`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				// Don't reload without refresh changes
 				{
 					Inputs: property.NewMap(map[string]property.Value{
@@ -300,7 +302,7 @@ systemctl status mid-systemd-service-test.service || true
 		},
 
 		"daemon-reexec": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"daemonReexec": property.New(true),
 					"triggers": property.New(property.NewMap(map[string]property.Value{
@@ -315,7 +317,7 @@ systemctl status mid-systemd-service-test.service || true
 					journalctl | tail -n 10 | grep "Reexecuting."
 				`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				// Don't reload without refresh changes
 				{
 					Inputs: property.NewMap(map[string]property.Value{
@@ -371,7 +373,7 @@ systemctl status mid-systemd-service-test.service || true
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.QEMUBackend,
 			})
 			defer harness.Close()

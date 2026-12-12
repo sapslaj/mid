@@ -1,4 +1,4 @@
-package tests
+package agent_ping
 
 import (
 	"testing"
@@ -8,13 +8,14 @@ import (
 	p "github.com/sapslaj/mid/pkg/providerfw"
 	"github.com/stretchr/testify/require"
 
+	"github.com/sapslaj/mid/tests/integration"
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
-func TestAgentAgentPing(t *testing.T) {
+func TestAgentPing(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()

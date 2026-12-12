@@ -1,4 +1,4 @@
-package tests
+package dnf
 
 import (
 	"testing"
@@ -6,10 +6,11 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
 
 	p "github.com/sapslaj/mid/pkg/providerfw"
+	"github.com/sapslaj/mid/tests/integration"
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
-func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
+func dnfLifeCycleTests(distro testmachine.Distro) map[string]integration.LifeCycleTest {
 	noChanges := &p.DiffResponse{
 		DeleteBeforeReplace: true,
 		HasChanges:          false,
@@ -25,15 +26,15 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		testmachine.Fedora: "rpmfusion-free-release",
 	}[distro]
 
-	return map[string]LifeCycleTest{
+	return map[string]integration.LifeCycleTest{
 		"installs vim": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("vim"),
 				}),
 				AssertCommand: "test -f /usr/bin/vim",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -47,7 +48,7 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"installs multiple packages": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"names": property.New([]property.Value{
 						property.New("tree"),
@@ -57,7 +58,7 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 				}),
 				AssertCommand: "test -f /usr/bin/tree && test -f /usr/bin/jq",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -75,13 +76,13 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"version constraint": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("tree >= 1.0"),
 				}),
 				AssertCommand: "test -f /usr/bin/tree",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -95,13 +96,13 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"rpm from url": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New(rpmURL),
 				}),
 				AssertCommand: "rpm -q " + rpmName,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -115,13 +116,13 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"group": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("@container-management"),
 				}),
 				AssertCommand: "test -f /usr/bin/podman",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -135,7 +136,7 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"upgrade all packages": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":        property.New("*"),
 					"ensure":      property.New("latest"),
@@ -143,7 +144,7 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 					"updateCache": property.New(true),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -158,13 +159,13 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"changing the package list": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("tree"),
 				}),
 				AssertCommand: "test -f /usr/bin/tree",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"name": property.New("tree"),
@@ -233,7 +234,7 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"handles dnf locking": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("vim"),
 				}),
@@ -250,7 +251,7 @@ func dnfLifeCycleTests(distro testmachine.Distro) map[string]LifeCycleTest {
 		},
 
 		"ensure absent": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":   property.New("nano"),
 					"ensure": property.New("absent"),
@@ -273,7 +274,7 @@ func TestResourceDnf(t *testing.T) {
 				t.Run(name, func(t *testing.T) {
 					t.Parallel()
 
-					harness := NewProviderTestHarness(t, testmachine.Config{
+					harness := integration.NewProviderTestHarness(t, testmachine.Config{
 						Backend: testmachine.DockerBackend,
 						Distro:  distro,
 					})

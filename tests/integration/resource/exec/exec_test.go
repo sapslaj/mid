@@ -1,4 +1,4 @@
-package tests
+package exec
 
 import (
 	"testing"
@@ -7,15 +7,17 @@ import (
 	p "github.com/sapslaj/mid/pkg/providerfw"
 	"github.com/stretchr/testify/assert"
 
+	"github.com/sapslaj/mid/tests/integration"
+
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
 func TestResourceExec(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"lifecycle": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -40,7 +42,7 @@ func TestResourceExec(t *testing.T) {
 				}),
 				AssertCommand: "test -f /create",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -71,7 +73,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"configurable deleteBeforeReplace": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -87,7 +89,7 @@ func TestResourceExec(t *testing.T) {
 					})),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -139,7 +141,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"dir": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -166,7 +168,7 @@ func TestResourceExec(t *testing.T) {
 				}),
 				AssertCommand: "test -f /tmp/create",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -199,7 +201,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"environment": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -234,7 +236,7 @@ func TestResourceExec(t *testing.T) {
 				}),
 				AssertCommand: "grep -q create /tmp/environment",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -275,7 +277,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"environment with expandArgumentVars": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -311,7 +313,7 @@ func TestResourceExec(t *testing.T) {
 				}),
 				AssertCommand: "test -f /create",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -353,7 +355,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"only create": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -369,7 +371,7 @@ func TestResourceExec(t *testing.T) {
 				}),
 				AssertCommand: "test -f /create",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -392,7 +394,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"logging with defaults": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -419,7 +421,7 @@ func TestResourceExec(t *testing.T) {
 					assert.Equal(t, "this is create stderr\n", output.Get("stderr").AsString())
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -451,7 +453,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"logging with ExecLoggingStdoutAndStderr": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -479,7 +481,7 @@ func TestResourceExec(t *testing.T) {
 					assert.Equal(t, "this is create stderr\n", output.Get("stderr").AsString())
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -512,7 +514,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"logging with ExecLoggingNone": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -540,7 +542,7 @@ func TestResourceExec(t *testing.T) {
 					assert.Equal(t, "", output.Get("stderr").AsString())
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -573,7 +575,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"logging with ExecLoggingStdout": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -601,7 +603,7 @@ func TestResourceExec(t *testing.T) {
 					assert.Equal(t, "", output.Get("stderr").AsString())
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -634,7 +636,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"logging with ExecLoggingStderr": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -662,7 +664,7 @@ func TestResourceExec(t *testing.T) {
 					assert.Equal(t, "this is create stderr\n", output.Get("stderr").AsString())
 				},
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -695,7 +697,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"failure": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -710,7 +712,7 @@ func TestResourceExec(t *testing.T) {
 		},
 
 		"update state on update": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"create": property.New(map[string]property.Value{
 						"command": property.New([]property.Value{
@@ -721,7 +723,7 @@ func TestResourceExec(t *testing.T) {
 					}),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"create": property.New(map[string]property.Value{
@@ -783,7 +785,7 @@ func TestResourceExec(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.DockerBackend,
 			})
 			defer harness.Close()

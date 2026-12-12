@@ -1,9 +1,11 @@
-package tests
+package service
 
 import (
 	"testing"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
+
+	"github.com/sapslaj/mid/tests/integration"
 
 	"github.com/sapslaj/mid/tests/testmachine"
 )
@@ -11,9 +13,9 @@ import (
 func TestResourceService(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"start service": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":  property.New("cron.service"),
 					"state": property.New("started"),
@@ -38,7 +40,7 @@ func TestResourceService(t *testing.T) {
 		},
 
 		"start and enable service": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":    property.New("cron.service"),
 					"state":   property.New("started"),
@@ -64,7 +66,7 @@ func TestResourceService(t *testing.T) {
 		},
 
 		"enable service without start": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":    property.New("cron.service"),
 					"enabled": property.New(true),
@@ -93,7 +95,7 @@ func TestResourceService(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.QEMUBackend,
 			})
 			defer harness.Close()

@@ -1,4 +1,4 @@
-package tests
+package apt
 
 import (
 	"testing"
@@ -6,21 +6,23 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
 	p "github.com/sapslaj/mid/pkg/providerfw"
 
+	"github.com/sapslaj/mid/tests/integration"
+
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
 func TestResourceApt(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"installs vim": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("vim"),
 				}),
 				AssertCommand: "test -f /usr/bin/vim",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -38,7 +40,7 @@ func TestResourceApt(t *testing.T) {
 		},
 
 		"installs multiple packages": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"names": property.New([]property.Value{
 						property.New("curl"),
@@ -48,7 +50,7 @@ func TestResourceApt(t *testing.T) {
 				}),
 				AssertCommand: "test -f /usr/bin/curl && test -f /usr/bin/wget",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -70,7 +72,7 @@ func TestResourceApt(t *testing.T) {
 		},
 
 		"upgrade all packages": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":        property.New("*"),
 					"ensure":      property.New("latest"),
@@ -78,7 +80,7 @@ func TestResourceApt(t *testing.T) {
 					"updateCache": property.New(true),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -97,12 +99,12 @@ func TestResourceApt(t *testing.T) {
 		},
 
 		"apt clean": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"clean": property.New(true),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -118,13 +120,13 @@ func TestResourceApt(t *testing.T) {
 		},
 
 		"changing the package list": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("curl"),
 				}),
 				AssertCommand: "test -f /usr/bin/curl",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"name": property.New("curl"),
@@ -197,7 +199,7 @@ func TestResourceApt(t *testing.T) {
 		},
 
 		"handles dpkg locking": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("vim"),
 				}),
@@ -214,7 +216,7 @@ func TestResourceApt(t *testing.T) {
 		},
 
 		"ensure absent": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":   property.New("nano"),
 					"ensure": property.New("absent"),
@@ -225,13 +227,13 @@ func TestResourceApt(t *testing.T) {
 		},
 
 		"installing updating and deleting from deb file over http": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"deb": property.New("http://mirrors.kernel.org/ubuntu/pool/main/f/fonts-dejavu/fonts-dejavu-core_2.34-1ubuntu1_all.deb"),
 				}),
 				AssertCommand: `test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"deb": property.New("http://mirrors.kernel.org/ubuntu/pool/main/f/fonts-dejavu/fonts-dejavu-core_2.37-2build1_all.deb"),
@@ -247,7 +249,7 @@ func TestResourceApt(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.DockerBackend,
 			})
 			defer harness.Close()

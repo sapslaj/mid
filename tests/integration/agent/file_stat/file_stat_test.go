@@ -9,13 +9,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/sapslaj/mid/tests/integration"
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
-func TestAgentFileStat_regfile(t *testing.T) {
+func TestFileStat_regfile(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()
@@ -111,10 +112,10 @@ func TestAgentFileStat_regfile(t *testing.T) {
 	)
 }
 
-func TestAgentFileStat_symlinks(t *testing.T) {
+func TestFileStat_symlinks(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()
@@ -301,10 +302,10 @@ func TestAgentFileStat_symlinks(t *testing.T) {
 	)
 }
 
-func TestAgentFileStat_nonexistant(t *testing.T) {
+func TestFileStat_nonexistant(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()
@@ -354,10 +355,10 @@ func TestAgentFileStat_nonexistant(t *testing.T) {
 	assert.True(t, res.Return.Get("userName").IsNull())
 }
 
-func TestAgentFileStat_checksum(t *testing.T) {
+func TestFileStat_checksum(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()

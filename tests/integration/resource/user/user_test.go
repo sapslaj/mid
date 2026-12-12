@@ -1,9 +1,11 @@
-package tests
+package user
 
 import (
 	"testing"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
+
+	"github.com/sapslaj/mid/tests/integration"
 
 	"github.com/sapslaj/mid/tests/testmachine"
 )
@@ -11,15 +13,15 @@ import (
 func TestResourceUser(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"simple": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("mid"),
 				}),
 				AssertCommand: "grep -q ^mid /etc/passwd",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"name": property.New("mid"),
@@ -31,14 +33,14 @@ func TestResourceUser(t *testing.T) {
 		},
 
 		"manage home": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name":       property.New("mid"),
 					"manageHome": property.New(true),
 				}),
 				AssertCommand: "test -d /home/mid",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"name":       property.New("mid"),
@@ -55,7 +57,7 @@ func TestResourceUser(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.DockerBackend,
 			})
 			defer harness.Close()

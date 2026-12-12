@@ -1,4 +1,4 @@
-package tests
+package ansible_execute
 
 import (
 	"testing"
@@ -9,13 +9,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/sapslaj/mid/tests/integration"
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
-func TestAgentAnsibleExecute_happypath(t *testing.T) {
+func TestAnsibleExecute_happypath(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()
@@ -86,10 +87,10 @@ func TestAgentAnsibleExecute_happypath(t *testing.T) {
 	)
 }
 
-func TestAgentAnsibleExecute_invalidModuleName(t *testing.T) {
+func TestAnsibleExecute_invalidModuleName(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()
@@ -109,10 +110,10 @@ func TestAgentAnsibleExecute_invalidModuleName(t *testing.T) {
 	require.Len(t, res.Failures, 0)
 }
 
-func TestAgentAnsibleExecute_invalidArguments(t *testing.T) {
+func TestAnsibleExecute_invalidArguments(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()
@@ -162,10 +163,10 @@ func TestAgentAnsibleExecute_invalidArguments(t *testing.T) {
 	)
 }
 
-func TestAgentAnsibleExecute_failed(t *testing.T) {
+func TestAnsibleExecute_failed(t *testing.T) {
 	t.Parallel()
 
-	harness := NewProviderTestHarness(t, testmachine.Config{
+	harness := integration.NewProviderTestHarness(t, testmachine.Config{
 		Backend: testmachine.DockerBackend,
 	})
 	defer harness.Close()

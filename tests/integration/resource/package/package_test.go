@@ -1,9 +1,11 @@
-package tests
+package resource_package
 
 import (
 	"testing"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
+
+	"github.com/sapslaj/mid/tests/integration"
 
 	"github.com/sapslaj/mid/tests/testmachine"
 )
@@ -11,9 +13,9 @@ import (
 func TestResourcePackage(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"installs vim": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"name": property.New("vim"),
 				}),
@@ -23,7 +25,7 @@ func TestResourcePackage(t *testing.T) {
 		},
 
 		"installs multiple packages": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"names": property.New([]property.Value{
 						property.New("curl"),
@@ -44,7 +46,7 @@ func TestResourcePackage(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.DockerBackend,
 			})
 			defer harness.Close()

@@ -1,4 +1,4 @@
-package tests
+package file
 
 import (
 	"testing"
@@ -6,15 +6,17 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
 	p "github.com/sapslaj/mid/pkg/providerfw"
 
+	"github.com/sapslaj/mid/tests/integration"
+
 	"github.com/sapslaj/mid/tests/testmachine"
 )
 
 func TestResourceFile(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]LifeCycleTest{
+	tests := map[string]integration.LifeCycleTest{
 		"content": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":    property.New("/foo"),
 					"ensure":  property.New("file"),
@@ -25,7 +27,7 @@ func TestResourceFile(t *testing.T) {
 					grep -q ^bar /foo
 				`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -43,14 +45,14 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"empty file": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/foo"),
 					"ensure": property.New("file"),
 				}),
 				AssertCommand: `test -f /foo`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -68,13 +70,13 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"empty file with inferred ensure": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path": property.New("/foo"),
 				}),
 				AssertCommand: `test -f /foo`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -91,14 +93,14 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"directory": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/foo"),
 					"ensure": property.New("directory"),
 				}),
 				AssertCommand: "test -d /foo",
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -112,7 +114,7 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"set permissions on new file": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":    property.New("/foo"),
 					"ensure":  property.New("file"),
@@ -126,7 +128,7 @@ func TestResourceFile(t *testing.T) {
 					grep -q ^bar /foo
 				`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -146,7 +148,7 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"set permissions on existing file": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/foo"),
 					"ensure": property.New("file"),
@@ -159,7 +161,7 @@ func TestResourceFile(t *testing.T) {
 					test "$(stat -c '%n %U %a' /foo)" = '/foo games 777'
 				`,
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Refresh: true,
 					Inputs: property.NewMap(map[string]property.Value{
@@ -177,7 +179,7 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"allows for the parent directory to not be created yet during dry run": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":    property.New("/nested/sub/dir/foo"),
 					"ensure":  property.New("file"),
@@ -190,14 +192,14 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"path replace": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":    property.New("/foo"),
 					"ensure":  property.New("file"),
 					"content": property.New("bar\n"),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":    property.New("/bar"),
@@ -231,14 +233,14 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"read should detect changes": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":    property.New("/foo"),
 					"ensure":  property.New("file"),
 					"content": property.New("bar\n"),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":    property.New("/foo"),
@@ -267,14 +269,14 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"read should detect deletions": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":    property.New("/foo"),
 					"ensure":  property.New("file"),
 					"content": property.New("bar\n"),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":    property.New("/foo"),
@@ -303,7 +305,7 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"force=true should change directories into files": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/foo"),
 					"ensure": property.New("file"),
@@ -321,7 +323,7 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"force=true should change files into directories": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/foo"),
 					"ensure": property.New("directory"),
@@ -339,7 +341,7 @@ func TestResourceFile(t *testing.T) {
 		},
 
 		"changes to triggers but not file contents should diff correctly": {
-			Create: Operation{
+			Create: integration.Operation{
 				Inputs: property.NewMap(map[string]property.Value{
 					"path":   property.New("/foo"),
 					"ensure": property.New("file"),
@@ -350,7 +352,7 @@ func TestResourceFile(t *testing.T) {
 					})),
 				}),
 			},
-			Updates: []Operation{
+			Updates: []integration.Operation{
 				{
 					Inputs: property.NewMap(map[string]property.Value{
 						"path":   property.New("/foo"),
@@ -393,7 +395,7 @@ func TestResourceFile(t *testing.T) {
 
 		// FIXME: these tests are borked for some reason
 		// "source asset": {
-		// 	Create: Operation{
+		// 	Create: integration.Operation{
 		// 		Inputs: property.NewMap(map[string]property.Value{
 		// 			"path":   property.New("/foo"),
 		// 			"source": property.New(must.Must1(asset.FromPath("./resource_file_test.go"))),
@@ -404,7 +406,7 @@ func TestResourceFile(t *testing.T) {
 		// },
 
 		// "source archive": {
-		// 	Create: Operation{
+		// 	Create: integration.Operation{
 		// 		Inputs: property.NewMap(map[string]property.Value{
 		// 			"path":   property.New("/foo"),
 		// 			"source": property.New(must.Must1(archive.FromPath("./"))),
@@ -419,7 +421,7 @@ func TestResourceFile(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			harness := NewProviderTestHarness(t, testmachine.Config{
+			harness := integration.NewProviderTestHarness(t, testmachine.Config{
 				Backend: testmachine.DockerBackend,
 			})
 			defer harness.Close()
